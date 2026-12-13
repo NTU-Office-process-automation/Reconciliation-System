@@ -20,12 +20,15 @@ Contract (agree this with the logic / output teammates):
     instruments    : list of names from INSTRUMENTS to check (None = all)
 
     returns {
-        "trades_checked": int,
-        "exceptions":     pandas.DataFrame with columns EXCEPTION_COLUMNS,
-        "by_instrument":  pandas.DataFrame with columns SUMMARY_COLUMNS,
-        "total_variance": float  (sum of absolute differences),
-        "report_path":    str    (path of the Excel report written)
+        "accounts_checked": int  (accounting records checked),
+        "exceptions":       pandas.DataFrame with columns EXCEPTION_COLUMNS,
+        "by_instrument":    pandas.DataFrame with columns SUMMARY_COLUMNS,
+        "report_path":      str  (path of the Excel report written)
     }
+
+    Debit / Credit Account numbers are returned UNMASKED by the logic.
+    Masking happens only when they are shown or written out (mask_account).
+    There is no total variance: amounts are in different currencies.
 """
 
 import os
@@ -64,10 +67,28 @@ REQUIRED_FILES = {
 INPUT_TYPES = ("csv", "xlsx")
 
 EXCEPTION_COLUMNS = [
-    "Instrument", "Posting Id", "Product", "Book", "Posted Amount",
-    "Recalculated Amount", "Difference", "Likely Reason",
+    "Instrument", "Posting Id", "Product", "Book", "Debit Account", "Credit Account",
+    "Currency", "Posted Amount", "Recalculated Amount", "Difference", "Likely Reason",
 ]
-SUMMARY_COLUMNS = ["Instrument", "Trades Checked", "Exceptions", "Error Rate %"]
+SUMMARY_COLUMNS = ["Instrument", "Accounts Checked", "Exceptions", "Error Rate %"]
+ACCOUNT_COLUMNS = ["Debit Account", "Credit Account"]
+
+
+def mask_account(value, visible=2):
+    """Hide all but the last `visible` characters, e.g. 511012 -> ****12."""
+    text = str(value)
+    if len(text) <= visible:
+        return "*" * len(text)
+    return "*" * (len(text) - visible) + text[-visible:]
+
+
+def mask_accounts(df):
+    """Return a copy of df with the account columns masked."""
+    out = df.copy()
+    for col in ACCOUNT_COLUMNS:
+        if col in out.columns:
+            out[col] = out[col].map(mask_account)
+    return out
 
 
 def check_input_folder(input_dir):
@@ -90,6 +111,12 @@ def run_reconciliation(input_dir, output_dir, tolerance, progress,
         "Metal Deposit": ["Gold Lease 3M"],
     }
     books = ["USD-GOV", "USD-SSA", "IDR-ASSET", "USD-INV-AC"]
+    currencies = {
+        "Fixed Income": ["USD"], "FRN": ["IDR"], "MBS": ["USD"],
+        "Money Market": ["USD", "IDR"], "Repo": ["IDR", "USD"], "Metal Deposit": ["XAU"],
+    }
+    accounts = [("511012", "158201"), ("511020", "158215"), ("158201", "511012"),
+                ("512340", "159100")]
     reasons = ["Stale bond profile", "Wrong day count", "Rate mismatch",
                "Missing market data", "Pool factor not updated"]
 
@@ -104,7 +131,7 @@ def run_reconciliation(input_dir, output_dir, tolerance, progress,
         progress(pct, f"Recalculating and comparing: {inst}...")
         time.sleep(0.4)
 
-        n_trades = random.randint(150, 1200)
+        n_records = random.randint(150, 1200)
         n_exc = 0
         for _ in range(random.randint(0, 12)):
             posted = round(random.uniform(1_000, 900_000), 2)
@@ -114,10 +141,12 @@ def run_reconciliation(input_dir, output_dir, tolerance, progress,
                 continue
             n_exc += 1
             reason = random.choice(reasons if inst == "MBS" else reasons[:-1])
+            debit, credit = random.choice(accounts)
             exc_rows.append([inst, random.randint(267000000, 267999999),
                              random.choice(products[inst]), random.choice(books),
+                             debit, credit, random.choice(currencies[inst]),
                              posted, recalc, diff, reason])
-        summary_rows.append([inst, n_trades, n_exc, round(100 * n_exc / n_trades, 2)])
+        summary_rows.append([inst, n_records, n_exc, round(100 * n_exc / n_records, 2)])
 
     exceptions = pd.DataFrame(exc_rows, columns=EXCEPTION_COLUMNS)
     by_instrument = pd.DataFrame(summary_rows, columns=SUMMARY_COLUMNS)
@@ -127,10 +156,9 @@ def run_reconciliation(input_dir, output_dir, tolerance, progress,
 
     progress(100, "Done")
     return {
-        "trades_checked": int(by_instrument["Trades Checked"].sum()),
+        "accounts_checked": int(by_instrument["Accounts Checked"].sum()),
         "exceptions": exceptions,
         "by_instrument": by_instrument,
-        "total_variance": float(exceptions["Difference"].abs().sum()) if len(exceptions) else 0.0,
         "report_path": report_path,
     }
 
@@ -146,7 +174,7 @@ def write_report(exceptions, by_instrument, output_dir, effective_date=None):
 
     with pd.ExcelWriter(path, engine="openpyxl") as xw:
         by_instrument.to_excel(xw, sheet_name="Summary", index=False, startrow=2)
-        exceptions.to_excel(xw, sheet_name="Exceptions", index=False)
+        mask_accounts(exceptions).to_excel(xw, sheet_name="Exceptions", index=False)
 
     wb = load_workbook(path)
     ws = wb["Summary"]
@@ -194,9 +222,9 @@ def write_report(exceptions, by_instrument, output_dir, effective_date=None):
     for cell in ex[1]:
         cell.font = Font(bold=True, color="FFFFFF")
         cell.fill = header_fill
-    for col, width in zip("ABCDEFGH", (14, 11, 22, 13, 15, 19, 13, 24)):
+    for col, width in zip("ABCDEFGHIJK", (14, 11, 22, 13, 13, 14, 9, 15, 19, 13, 24)):
         ex.column_dimensions[col].width = width
-    for row in ex.iter_rows(min_row=2, min_col=5, max_col=7):
+    for row in ex.iter_rows(min_row=2, min_col=8, max_col=10):
         for cell in row:
             cell.number_format = "#,##0.00"
     wb.save(path)

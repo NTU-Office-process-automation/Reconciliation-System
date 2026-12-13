@@ -21,7 +21,7 @@ import streamlit as st
 # ---- the only line to change when the real pipeline is ready -------------
 from pipeline_stub import (
     INPUT_TYPES, INSTRUMENT_COLORS, INSTRUMENTS, REQUIRED_FILES,
-    check_input_folder, run_reconciliation,
+    check_input_folder, mask_accounts, run_reconciliation,
 )
 # ---------------------------------------------------------------------------
 
@@ -136,16 +136,15 @@ if result:
     exc = result["exceptions"]
     by_inst = result["by_instrument"]
 
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Trades checked", f"{result['trades_checked']:,}")
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Accounts checked", f"{result['accounts_checked']:,}")
     c2.metric("Exceptions", f"{len(exc):,}")
-    c3.metric("Error rate", f"{100 * len(exc) / max(result['trades_checked'], 1):.2f}%")
-    c4.metric("Total variance", f"{result['total_variance']:,.2f}")
+    c3.metric("Error rate", f"{100 * len(exc) / max(result['accounts_checked'], 1):.2f}%")
 
     if exc.empty:
         st.success("All trades matched within tolerance. Nothing to review today.")
     else:
-        left, right = st.columns([3, 2])
+        left, right = st.columns([1, 1])
         with left:
             st.markdown("**Where the errors are**")
             try:
@@ -159,9 +158,10 @@ if result:
                 hide_index=True,
             )
 
-        st.markdown("**Trades to review**")
+        st.markdown("**Accounting records to review**")
         pick = st.selectbox("Show exceptions for", ["All reports"] + list(by_inst["Instrument"]))
         shown = exc if pick == "All reports" else exc[exc["Instrument"] == pick]
+        shown = mask_accounts(shown)  # never show full account numbers
         styled = shown.style.format({c: "{:,.2f}" for c in MONEY_COLS})
         highlight = lambda v: "color: #c0392b; font-weight: bold"
         # pandas 2.1+ uses .map, older versions use .applymap

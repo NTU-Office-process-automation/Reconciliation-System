@@ -48,8 +48,9 @@ The app expects six daily export files (CSV or Excel). Each file name must conta
 
 ## Outputs
 
-* On screen: trades checked, exceptions, error rate, a doughnut chart showing which
-  reports the errors are in, and a table of postings to review
+* On screen: accounts checked, exceptions, error rate, a doughnut chart showing which
+  reports the errors are in, and a table of accounting records to review (with
+  currency, and debit and credit accounts masked)
 * An Excel exception report (Summary sheet with chart, plus an Exceptions sheet)
 
 ## Project status
