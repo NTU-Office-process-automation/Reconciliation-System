@@ -1,0 +1,14 @@
+# Generated files
+output/
+test_input/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local settings and secrets
+.streamlit/secrets.toml
+.env
+
+# Real bank data must never be committed
+real_samples/
