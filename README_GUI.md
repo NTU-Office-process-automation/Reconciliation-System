@@ -46,6 +46,12 @@ The app expects six daily export files (CSV or Excel). Each file name must conta
 | `BONDREPORT` | Static data / securities profile |
 | `QUOTES` | Market data / quotes |
 
+## Tolerance
+
+Differences of 1 or less (in the posting currency, e.g. $1, S$1, Rp 1) are treated
+as rounding and not flagged. This follows accounting practice and is fixed in the
+code (`TOLERANCE` in the pipeline), not editable in the app.
+
 ## Outputs
 
 * On screen: accounts checked, exceptions, error rate, a doughnut chart showing which

@@ -20,7 +20,7 @@ import streamlit as st
 
 # ---- the only line to change when the real pipeline is ready -------------
 from pipeline_stub import (
-    INPUT_TYPES, INSTRUMENT_COLORS, INSTRUMENTS, REQUIRED_FILES,
+    INPUT_TYPES, INSTRUMENT_COLORS, INSTRUMENTS, REQUIRED_FILES, TOLERANCE,
     check_input_folder, mask_accounts, run_reconciliation,
 )
 # ---------------------------------------------------------------------------
@@ -43,10 +43,11 @@ with st.sidebar:
     st.header("Settings")
     effective_date = st.date_input("Effective date", value=date.today())
     instruments = st.multiselect("Reports to check", INSTRUMENTS, default=INSTRUMENTS)
-    tolerance = st.number_input(
-        "Tolerance (ignore differences up to)",
-        min_value=0.0, value=0.01, step=0.01, format="%.2f",
-        help="Small rounding differences at or below this amount are not flagged.",
+    tolerance = TOLERANCE  # fixed by accounting policy, not editable
+    st.markdown(f"**Tolerance:** {TOLERANCE:,.2f} in any currency")
+    st.caption(
+        "Fixed by accounting policy. Differences of this amount or less are "
+        "treated as rounding and not flagged."
     )
     st.divider()
     st.markdown("**Required files** (file name must contain):")

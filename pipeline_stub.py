@@ -14,7 +14,7 @@ Contract (agree this with the logic / output teammates):
 
     input_dir      : folder containing the daily exports (CSV or Excel)
     output_dir     : folder where the exception report should be saved
-    tolerance      : float, e.g. 0.01 (differences at or below this are ignored)
+    tolerance      : float, the fixed TOLERANCE below (differences at or below it are ignored)
     progress       : callback, call progress(percent_0_to_100, "status text")
     effective_date : datetime.date chosen by the user (None = latest in files)
     instruments    : list of names from INSTRUMENTS to check (None = all)
@@ -65,6 +65,11 @@ REQUIRED_FILES = {
     "QUOTES": "Market data / quotes",
 }
 INPUT_TYPES = ("csv", "xlsx")
+
+# Accounting policy: differences of 1 or less (in the posting currency) are
+# treated as rounding. Fixed on purpose and NOT editable in the app, so the
+# control cannot be loosened by a user.
+TOLERANCE = 1.0
 
 EXCEPTION_COLUMNS = [
     "Instrument", "Posting Id", "Product", "Book", "Debit Account", "Credit Account",
