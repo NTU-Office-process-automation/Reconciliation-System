@@ -1,0 +1,47 @@
+/* Look of the app. Loaded by app.py. Base colours are in .streamlit/config.toml. */
+:root {
+  --navy: #1B2A4A; --ink: #1F2937; --muted: #5B6472; --tile: #F1F4F8; --line: #D9DEE6;
+  --green: #1E7B4F; --green-bg: #E7F5EC; --red: #B42318; --red-bg: #FDECEA;
+  --heading: Cambria, Georgia, serif;
+}
+
+/* Page frame */
+[data-testid="stDecoration"] { display: none; }
+[data-testid="stHeader"] { background: transparent; }
+.block-container { max-width: 1280px; padding: 2.5rem 2.5rem 4rem; }
+[data-testid="stSidebar"] { border-right: 1px solid var(--line); }
+
+/* Headings */
+.masthead { border-bottom: 2px solid var(--navy); padding-bottom: 1.1rem; margin-bottom: .5rem; }
+.masthead h1 { font-family: var(--heading); font-size: 2.3rem; line-height: 1.15; color: var(--navy);
+  padding: 0; margin: 0 0 .45rem; text-wrap: balance; }
+.masthead p { color: var(--muted); margin: 0; max-width: 75ch; }
+.block-container h3 { font-family: var(--heading); color: var(--navy); font-size: 1.5rem; padding: 1.6rem 0 .5rem; }
+.block-container h4 { color: var(--navy); font-size: 1.05rem; font-weight: 600; padding: .4rem 0 .6rem; }
+
+/* Required file checklist */
+.checklist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.checklist li { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  margin: 0; padding: .45rem 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+.checklist b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.checklist small { color: var(--muted); font-size: .8rem; }
+.state { flex: none; font-size: .8rem; font-weight: 600; padding: .1rem .55rem; border-radius: 4px;
+  color: var(--muted); background: var(--tile); }
+.state.ok { color: var(--green); background: var(--green-bg); }
+
+/* Result verdict and figures */
+.verdict { margin-bottom: 1rem; border-radius: 8px; padding: 1rem 1.25rem; background: var(--red-bg); }
+.verdict strong { display: block; font-size: 1.3rem; line-height: 1.3; color: var(--red); }
+.verdict.clean { background: var(--green-bg); }
+.verdict.clean strong { color: var(--green); }
+[data-testid="stMetric"], [data-testid="metric-container"] { background: var(--tile); border-radius: 8px;
+  padding: .85rem 1.25rem; }
+[data-testid="stMetricValue"] { color: var(--navy); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Controls */
+[data-testid="stFileUploaderDropzone"] { border: 1px dashed #9AA5B5; }
+.stButton button, .stDownloadButton button, .stFormSubmitButton button { font-weight: 600; min-height: 2.6rem; }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: var(--muted); }
+/* Show full file names in the attachment picker */
+[data-baseweb="tag"] { max-width: 100%; }
+[data-baseweb="tag"] span { max-width: none; }
